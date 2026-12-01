@@ -40,7 +40,7 @@ Then we train the same model on **original** and **focused** images and compare.
 | # | Section | What it does |
 |---|---------|--------------|
 | 1 | Setup | GPU check, imports, settings |
-| 2 | Data | Load the 70/15/15 split (bundle zip) or download from Kaggle and split |
+| 2 | Data | Clone the 70/15/15 split from GitHub (default), or upload the bundle zip / download from Kaggle |
 | 3 | EDA | Class counts, sample images, image sizes and brightness |
 | 4 | Cleaning | Corrupt-file check and near-duplicate check across splits |
 | 5 | Image optimisation | Resize without stretching (padding), CLAHE contrast boost |
