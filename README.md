@@ -24,6 +24,11 @@ step (GrabCut + hand removal + softened background) and a Streamlit web applicat
 Source: `outputs/reports/all_models_metrics.json`. Each model was trained once (seed 42); re-training EfficientNetB0
 reproduced exactly the same result.
 
+* **Best result, ensemble:** averaging EfficientNetB0 + MobileNetV2 + MobileNet, each also run on the mirrored image
+  (test-time augmentation), gives **87.41%** test accuracy (macro F1 85.11%, weighted F1 87.49%). This combination was
+  chosen on the *validation* set only, out of every combination of the four pretrained models with and without the
+  mirror; the test set was used once (`experiments/ensemble_tta.py`, `outputs/experiments/ensemble/`). It is about
+  3× slower than one model, and the gain over MobileNetV2 alone (+1.4 points, 2 images) is small for a 143-image test set.
 * **Calibration:** temperature scaling (fitted on validation) lowers EfficientNetB0's expected calibration error from
   6.83% to 3.99% on the test set (`outputs/experiments/calibration/`).
 * **Low-confidence check:** rejecting predictions below 65% confidence flags 13.3% of test images and raises accuracy
@@ -45,6 +50,7 @@ pip install -r requirements.txt
 python tests/test_dataset.py                        # dataset integrity tests
 python run_full_comparison_experiments.py           # train and evaluate the five models
 python experiments/run_calibration_robustness.py    # calibration and robustness tests
+python experiments/ensemble_tta.py                  # ensemble + mirror TTA, chosen on validation
 streamlit run app/streamlit_app.py                  # web app (needs the trained models in outputs/saved_models)
 ```
 

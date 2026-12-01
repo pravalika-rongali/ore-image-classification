@@ -7,6 +7,7 @@ class, the probability for each class, and a Grad-CAM heatmap.
 Run:  streamlit run app/streamlit_app.py
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -61,9 +62,38 @@ MODELS = {
     "AlexNet, trained from scratch (60.84%)": ("AlexNet", "AlexNet_final.keras"),
 }
 
+# Ensemble chosen on the VALIDATION set by experiments/ensemble_tta.py (test set used only once, to report it).
+TAG_TO_CKPT = {tag: ck for tag, ck in MODELS.values()}
+ENS_FILE = PROJECT_ROOT / "outputs" / "experiments" / "ensemble" / "best_ensemble.json"
+ENSEMBLE = json.loads(ENS_FILE.read_text()) if ENS_FILE.exists() else None
+OPTIONS = {}   # shown name -> (list of (tag, checkpoint), use mirror TTA)
+if ENSEMBLE:
+    short = {"EfficientNetB0": "EffNetB0", "EfficientNetB0_CBAM": "EffNetB0+CBAM", "MobileNetV2": "MobileNetV2",
+             "MobileNet": "MobileNet"}
+    ens_name = (f"Ensemble: {' + '.join(short.get(m, m) for m in ENSEMBLE['chosen_models'])}"
+                f"{' + mirror' if ENSEMBLE['tta_horizontal_flip'] else ''} ({ENSEMBLE['test_accuracy']:.2f}%)")
+    OPTIONS[ens_name] = ([(m, TAG_TO_CKPT[m]) for m in ENSEMBLE["chosen_models"]], ENSEMBLE["tta_horizontal_flip"])
+for name, (tag, ck) in MODELS.items():
+    OPTIONS[name] = ([(tag, ck)], False)
+
+
+def predict_probs(img_arr, members, tta):
+    """Average the softmax output of every member model (and of the mirrored image when tta=True)."""
+    all_probs = []
+    for tag, ck in members:
+        m = load_model_cached(str(models_dir / ck))
+        x = preprocess(img_arr, tag)
+        p = m.predict(x, verbose=0)[0]
+        if tta:
+            p = (p + m.predict(x[:, :, ::-1, :], verbose=0)[0]) / 2
+        all_probs.append(p)
+    return np.mean(all_probs, axis=0)
+
+
 st.sidebar.header("Settings")
-chosen_model_name = st.sidebar.selectbox("Model", list(MODELS.keys()))
-model_tag, ckpt_file = MODELS[chosen_model_name]
+chosen_model_name = st.sidebar.selectbox("Model", list(OPTIONS.keys()),
+                                         help="The ensemble averages several models (slower, most accurate).")
+members, use_tta = OPTIONS[chosen_model_name]
 conf_threshold = st.sidebar.slider(
     "Low-confidence threshold", min_value=0.50, max_value=0.90, value=0.65, step=0.05,
     help="If the top probability is below this value, the result is marked as low confidence.")
@@ -77,9 +107,10 @@ noise = st.sidebar.slider("Noise level", 0.0, 0.20, 0.0, 0.01,
 
 st.title("Ore Image Classification")
 st.caption("Final-year project · Department of Electronics and Communication Engineering · VNIT Nagpur")
-st.info("Research prototype. Predictions are estimates from a single photo using a model trained on 912 internet "
-        "images (82.5% test accuracy for EfficientNetB0). They are not a substitute for laboratory tests "
-        "(e.g. XRD) or an expert geologist.")
+st.info("Research prototype. Predictions are estimates from a single photo using models trained on 912 internet "
+        "images (test accuracy: EfficientNetB0 82.5%, MobileNetV2 86.0%"
+        + (f", ensemble {ENSEMBLE['test_accuracy']:.1f}%" if ENSEMBLE else "") + "). They are not a substitute for "
+        "laboratory tests (e.g. XRD) or an expert geologist.")
 
 tab_predict, tab_results = st.tabs(["Predict", "Model results"])
 
@@ -119,10 +150,7 @@ with tab_predict:
                         img_arr = apply_perturbation(img_arr, "brightness", brightness)
                     if noise > 0.0:
                         img_arr = apply_perturbation(img_arr, "gaussian_noise", noise)
-                batch_in = preprocess(img_arr, model_tag)
-
-                model = load_model_cached(str(models_dir / ckpt_file))
-                probs = model.predict(batch_in, verbose=0)[0]   # softmax output, sums to 1
+                probs = predict_probs(img_arr, members, use_tta)   # softmax output, sums to 1
                 top_idx = int(np.argmax(probs))
                 pred_class = classes[top_idx]
                 top_conf = float(probs[top_idx])
@@ -139,7 +167,7 @@ with tab_predict:
                                        "Probability (%)": [f"{probs[i] * 100:.1f}" for i in top3]}).set_index("Rank"))
 
                 if changed:
-                    orig_probs = model.predict(preprocess(original_arr, model_tag), verbose=0)[0]
+                    orig_probs = predict_probs(original_arr, members, use_tta)
                     o_idx = int(np.argmax(orig_probs))
                     same = "same class" if o_idx == top_idx else "**prediction changed**"
                     c1, c2 = st.columns(2)
@@ -154,16 +182,30 @@ with tab_predict:
                 st.bar_chart(df_probs, horizontal=True)
 
                 st.subheader("3. Grad-CAM heatmap")
-                try:
-                    heatmap, _ = generate_gradcam(batch_in, model, pred_index=top_idx)
-                    overlay = create_gradcam_overlay(np.uint8(np.clip(img_arr, 0, 255)), heatmap, alpha=0.45)
-                    c1, c2 = st.columns(2)
-                    c1.image(heatmap, caption="Heatmap", use_container_width=True, clamp=True)
-                    c2.image(overlay, caption="Heatmap on the image", use_container_width=True)
-                    st.caption("Red/yellow areas influenced this prediction the most. This shows where the model "
-                               "looked; it does not prove the prediction is correct.")
-                except Exception as e:
-                    st.warning(f"Grad-CAM could not be computed for this model: {e}")
+                shown = np.uint8(np.clip(img_arr, 0, 255))
+                if len(members) == 1:
+                    tag, ck = members[0]
+                    try:
+                        heatmap, _ = generate_gradcam(preprocess(img_arr, tag), load_model_cached(str(models_dir / ck)),
+                                                      pred_index=top_idx)
+                        c1, c2 = st.columns(2)
+                        c1.image(heatmap, caption="Heatmap", use_container_width=True, clamp=True)
+                        c2.image(create_gradcam_overlay(shown, heatmap, alpha=0.45), caption="Heatmap on the image",
+                                 use_container_width=True)
+                    except Exception as e:
+                        st.warning(f"Grad-CAM could not be computed for this model: {e}")
+                else:   # ensemble: one heatmap per member model, all for the ensemble's predicted class
+                    cols = st.columns(len(members))
+                    for col, (tag, ck) in zip(cols, members):
+                        try:
+                            heatmap, _ = generate_gradcam(preprocess(img_arr, tag),
+                                                          load_model_cached(str(models_dir / ck)), pred_index=top_idx)
+                            col.image(create_gradcam_overlay(shown, heatmap, alpha=0.45), caption=tag,
+                                      use_container_width=True)
+                        except Exception as e:
+                            col.warning(f"{tag}: Grad-CAM failed ({e})")
+                st.caption("Red/yellow areas influenced this prediction the most. This shows where the model "
+                           "looked; it does not prove the prediction is correct.")
 
 with tab_results:
     st.subheader("Test results (143 test images)")
@@ -173,3 +215,17 @@ with tab_results:
     chart_path = Path(cfg["paths"]["plots_dir"]) / "model_comparison_barchart.png"
     if chart_path.exists():
         st.image(str(chart_path), caption="Accuracy and F1-score of the five models", use_container_width=True)
+    if ENSEMBLE:
+        st.subheader("Ensemble (best result)")
+        st.markdown(
+            f"Every combination of the four pretrained models, with and without the mirrored image, was scored on the "
+            f"**validation** set (138 images). The best one, **{' + '.join(ENSEMBLE['chosen_models'])}**"
+            f"{' with mirror test-time augmentation' if ENSEMBLE['tta_horizontal_flip'] else ''}, was then run once on "
+            f"the test set: **{ENSEMBLE['test_accuracy']:.2f}% accuracy**, macro F1 {ENSEMBLE['test_macro_f1']:.2f}% "
+            f"(best single model, MobileNetV2: 86.01%).")
+        combos = ENS_FILE.parent / "all_combinations.csv"
+        if combos.exists():
+            df_c = pd.read_csv(combos).sort_values(["val_acc", "val_macro_f1"], ascending=False).head(8)
+            st.dataframe(df_c, use_container_width=True, hide_index=True)
+            st.caption("Sorted by validation accuracy. The test columns are shown for transparency; they were not used "
+                       "to choose the ensemble.")

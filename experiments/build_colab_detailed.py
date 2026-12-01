@@ -612,6 +612,48 @@ if RUN_ATTENTION_STUDY:
     plt.tight_layout(); plt.savefig(DIR_RESULTS / "attention_comparison.png", dpi=150); plt.show()
 """))
 
+# ---------------------------------------------------------------- 11c. ensemble + TTA
+C.append(md("""
+## 11c. Best result: ensemble + test-time augmentation
+Every model trained above is combined in all possible groups; each group averages its members' probabilities, optionally
+also on the mirrored image (test-time augmentation, TTA). The group with the best **validation** accuracy is chosen, and
+only that one is measured on the **test** set, so the test images are not used to pick the winner.
+"""))
+C.append(code("""
+import itertools
+CAND = {"EfficientNetB0 (original)": (MODELS["original"], 0), "EfficientNetB0 (focused)": (MODELS["focused"], 1)}
+for k, m in ATTN_MODELS.items():
+    CAND[f"MobileNetV3 {k.upper()} ({ATTN_IMAGES})"] = (m, 1 if ATTN_IMAGES == "focused" else 0)
+VP, TP = {}, {}
+y_val = DATA["val"][3]
+for name, (m, idx) in CAND.items():
+    for split, store in (("val", VP), ("test", TP)):
+        X = DATA[split][idx]
+        p, pf = m.predict(X, verbose=0), m.predict(X[:, :, ::-1, :], verbose=0)
+        store[(name, False)], store[(name, True)] = p, (p + pf) / 2
+rows = []
+names = list(CAND)
+for k in range(1, len(names) + 1):
+    for combo in itertools.combinations(names, k):
+        for tta in (False, True):
+            pv = np.mean([VP[(n, tta)] for n in combo], axis=0)
+            rows.append({"Models": " + ".join(combo), "n": k, "TTA": tta,
+                         "val_acc": accuracy_score(y_val, pv.argmax(1)) * 100,
+                         "val_macro_f1": f1_score(y_val, pv.argmax(1), average="macro") * 100})
+ENS = pd.DataFrame(rows).sort_values(["val_acc", "val_macro_f1", "n"], ascending=[False, False, True])
+best = ENS.iloc[0]
+combo = best["Models"].split(" + ")
+pt = np.mean([TP[(n, bool(best["TTA"]))] for n in combo], axis=0)
+BEST = {"models": combo, "tta": bool(best["TTA"]), "val_acc": round(float(best["val_acc"]), 2),
+        "test_acc": round(float(accuracy_score(y_test, pt.argmax(1))) * 100, 2),
+        "test_macro_f1": round(float(f1_score(y_test, pt.argmax(1), average="macro")) * 100, 2)}
+display(ENS.head(10).round(2))
+print("Chosen on validation:", BEST)
+print(classification_report(y_test, pt.argmax(1), target_names=CLASSES, digits=3, zero_division=0))
+json.dump(BEST, open(DIR_RESULTS / "best_ensemble.json", "w"), indent=1)
+ENS.round(2).to_csv(DIR_RESULTS / "ensemble_combinations.csv", index=False)
+"""))
+
 # ---------------------------------------------------------------- 12. grad-cam
 C.append(md("""
 ## 12. Grad-CAM: where does the model look?
@@ -795,6 +837,8 @@ d = summary.set_index("Images")
 print("\\nIn plain words:")
 print(f"- Accuracy: original {d.loc['original', 'Accuracy (%)']:.2f}% vs focused {d.loc['focused', 'Accuracy (%)']:.2f}%")
 print(f"- Grad-CAM heat on the ore: original {d.loc['original', 'Grad-CAM heat on ore (%)']}% vs focused {d.loc['focused', 'Grad-CAM heat on ore (%)']}%")
+print(f"- Best (chosen on validation): {' + '.join(BEST['models'])}{' with mirror TTA' if BEST['tta'] else ''} "
+      f"-> test accuracy {BEST['test_acc']}%, macro F1 {BEST['test_macro_f1']}%")
 print("- One training run each on a small test set: differences of 1-2 points can be chance; repeat with other seeds to be sure.")
 """))
 
@@ -853,9 +897,11 @@ for ci, c in enumerate(CLASSES):
     shutil.copy2(src, DIR_WEBAPP / "sample_images" / f"{c}_sample{Path(src).suffix}")
 print("Web-app package:", sorted(p.name for p in DIR_WEBAPP.rglob("*") if p.is_file()))
 
-shutil.make_archive(str(WORK.parent / "ore_focus_results"), "zip", WORK)
-if IN_COLAB:
-    from google.colab import files; files.download(str(WORK.parent / "ore_focus_results.zip"))
+DOWNLOAD_RESULTS = False   # True = also download the zip to this computer at the end
+zip_file = shutil.make_archive(str(WORK.parent / "ore_focus_results"), "zip", WORK)
+print("All results zipped:", zip_file, "(Files panel on the left -> right-click -> Download)")
+if IN_COLAB and DOWNLOAD_RESULTS:
+    from google.colab import files; files.download(zip_file)
 """))
 
 # Fill in the GitHub repository (set ORE_REPO_URL when building); without it the notebook defaults to the zip upload.

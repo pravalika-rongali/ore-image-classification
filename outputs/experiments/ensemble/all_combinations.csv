@@ -1,0 +1,31 @@
+Models,n_models,TTA,val_acc,val_macro_f1,test_acc,test_macro_f1
+EfficientNetB0,1,False,86.23,85.41,82.52,79.93
+EfficientNetB0,1,True,85.51,83.41,82.52,79.55
+EfficientNetB0_CBAM,1,False,86.96,85.48,82.52,80.95
+EfficientNetB0_CBAM,1,True,86.96,85.63,81.82,79.86
+MobileNetV2,1,False,86.23,85.71,86.01,83.51
+MobileNetV2,1,True,83.33,82.55,84.62,82.09
+MobileNet,1,False,85.51,84.75,81.82,80.14
+MobileNet,1,True,84.06,83.89,82.52,81.08
+EfficientNetB0 + EfficientNetB0_CBAM,2,False,86.23,84.78,81.12,78.56
+EfficientNetB0 + EfficientNetB0_CBAM,2,True,86.96,84.96,81.12,78.56
+EfficientNetB0 + MobileNetV2,2,False,90.58,89.38,86.01,83.75
+EfficientNetB0 + MobileNetV2,2,True,89.13,87.44,86.01,83.99
+EfficientNetB0 + MobileNet,2,False,88.41,87.92,85.31,82.87
+EfficientNetB0 + MobileNet,2,True,87.68,86.82,85.31,83.11
+EfficientNetB0_CBAM + MobileNetV2,2,False,89.13,88.23,86.71,83.96
+EfficientNetB0_CBAM + MobileNetV2,2,True,88.41,86.86,86.01,84.04
+EfficientNetB0_CBAM + MobileNet,2,False,88.41,87.96,86.71,84.59
+EfficientNetB0_CBAM + MobileNet,2,True,87.68,87.26,87.41,85.73
+MobileNetV2 + MobileNet,2,False,89.13,88.36,86.71,84.94
+MobileNetV2 + MobileNet,2,True,88.41,87.4,88.11,87.04
+EfficientNetB0 + EfficientNetB0_CBAM + MobileNetV2,3,False,89.86,87.79,87.41,85.74
+EfficientNetB0 + EfficientNetB0_CBAM + MobileNetV2,3,True,89.13,86.74,85.31,82.31
+EfficientNetB0 + EfficientNetB0_CBAM + MobileNet,3,False,88.41,88.0,86.01,84.8
+EfficientNetB0 + EfficientNetB0_CBAM + MobileNet,3,True,88.41,87.63,86.01,84.57
+EfficientNetB0 + MobileNetV2 + MobileNet,3,False,89.86,89.13,88.11,85.83
+EfficientNetB0 + MobileNetV2 + MobileNet,3,True,90.58,90.12,87.41,85.11
+EfficientNetB0_CBAM + MobileNetV2 + MobileNet,3,False,90.58,89.84,86.71,83.7
+EfficientNetB0_CBAM + MobileNetV2 + MobileNet,3,True,89.13,87.77,87.41,85.33
+EfficientNetB0 + EfficientNetB0_CBAM + MobileNetV2 + MobileNet,4,False,90.58,90.07,88.11,87.19
+EfficientNetB0 + EfficientNetB0_CBAM + MobileNetV2 + MobileNet,4,True,89.86,88.68,87.41,86.23
