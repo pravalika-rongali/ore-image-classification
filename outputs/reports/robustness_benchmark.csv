@@ -1,0 +1,14 @@
+Stress Condition,Perturbation Type,Severity,MobileNetV2 Accuracy (%),EfficientNetB0 Accuracy (%),EfficientNetB0_CBAM Accuracy (%)
+Clean Baseline,none,0.0,86.01,82.52,82.52
+Noise (Mild),gaussian_noise,0.02,82.52,83.92,81.82
+Noise (Moderate),gaussian_noise,0.05,81.12,79.72,78.32
+Noise (Severe),gaussian_noise,0.1,71.33,74.83,71.33
+Darkened (-30%),brightness,-0.3,79.72,75.52,79.72
+Dimmed (-15%),brightness,-0.15,86.01,81.12,83.92
+Brightened (+15%),brightness,0.15,83.92,82.52,76.92
+Saturated (+30%),brightness,0.3,77.62,76.22,74.13
+Dust Haze (Low Contrast 0.5x),contrast,0.5,77.62,80.42,78.32
+Dust Haze (Mid Contrast 0.75x),contrast,0.75,83.92,81.82,81.12
+Conveyor Blur (3x3),blur,3.0,83.22,83.22,81.82
+Conveyor Blur (5x5),blur,5.0,83.22,83.92,79.72
+Severe Vibration Blur (7x7),blur,7.0,76.92,79.72,72.03

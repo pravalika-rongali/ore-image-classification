@@ -1,0 +1,61 @@
+{
+    "attention_type": "baseline",
+    "model_name": "MobileNetV3_BASELINE",
+    "total_params": 1016183,
+    "trainable_params": 75911,
+    "test_accuracy": 0.8691099476439791,
+    "test_macro_precision": 0.8826850930647101,
+    "test_macro_recall": 0.86168544787354,
+    "test_macro_f1": 0.8664913866090268,
+    "test_weighted_f1": 0.8700106292891946,
+    "per_class_metrics": {
+        "Biotite": {
+            "precision": 0.9090909090909091,
+            "recall": 0.7142857142857143,
+            "f1_score": 0.8,
+            "support": 14
+        },
+        "Bornite": {
+            "precision": 0.8529411764705882,
+            "recall": 0.8529411764705882,
+            "f1_score": 0.8529411764705882,
+            "support": 34
+        },
+        "Chrysocolla": {
+            "precision": 0.7209302325581395,
+            "recall": 0.9393939393939394,
+            "f1_score": 0.8157894736842105,
+            "support": 33
+        },
+        "Malachite": {
+            "precision": 0.95,
+            "recall": 0.8085106382978723,
+            "f1_score": 0.8735632183908046,
+            "support": 47
+        },
+        "Muscovite": {
+            "precision": 0.8125,
+            "recall": 0.8666666666666667,
+            "f1_score": 0.8387096774193549,
+            "support": 15
+        },
+        "Pyrite": {
+            "precision": 1.0,
+            "recall": 0.85,
+            "f1_score": 0.918918918918919,
+            "support": 20
+        },
+        "Quartz": {
+            "precision": 0.9333333333333333,
+            "recall": 1.0,
+            "f1_score": 0.9655172413793104,
+            "support": 28
+        }
+    },
+    "average_confidence_correct": 0.8717092275619507,
+    "average_confidence_incorrect": 0.621288001537323,
+    "inference_latency_ms": 57.72,
+    "training_time_phase1_sec": 209.19,
+    "training_time_phase2_sec": 299.07,
+    "saved_model_file": "ore_model_baseline.keras"
+}

@@ -1,0 +1,38 @@
+[
+    {
+        "Format": "Keras (.keras)",
+        "Precision": "Float32 (Full)",
+        "Size (MB)": 9.36,
+        "Size Reduction (%)": "0.0%",
+        "Test Accuracy (%)": 83.77,
+        "Macro F1 (%)": 84.56,
+        "Latency (ms)": 19.75
+    },
+    {
+        "Format": "TFLite (FP32)",
+        "Precision": "FP32",
+        "Size (MB)": 3.86,
+        "Size Reduction (%)": "58.8%",
+        "Test Accuracy (%)": 84.29,
+        "Macro F1 (%)": 81.45,
+        "Latency (ms)": 13.64
+    },
+    {
+        "Format": "TFLite (FP16)",
+        "Precision": "FP16",
+        "Size (MB)": 1.99,
+        "Size Reduction (%)": "78.7%",
+        "Test Accuracy (%)": 83.77,
+        "Macro F1 (%)": 81.01,
+        "Latency (ms)": 13.75
+    },
+    {
+        "Format": "TFLite (INT8_Dynamic)",
+        "Precision": "INT8_Dynamic",
+        "Size (MB)": 1.15,
+        "Size Reduction (%)": "87.7%",
+        "Test Accuracy (%)": 85.34,
+        "Macro F1 (%)": 82.84,
+        "Latency (ms)": 90.91
+    }
+]

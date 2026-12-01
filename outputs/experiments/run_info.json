@@ -1,0 +1,13 @@
+{
+ "seed": 42,
+ "threshold": 0.65,
+ "models": [
+  "EfficientNetB0",
+  "EfficientNetB0_CBAM",
+  "MobileNetV2",
+  "MobileNet",
+  "AlexNet"
+ ],
+ "protocol": "T fitted on validation set (138 images) by NLL minimisation; all metrics on test set (143 images); ECE with 10 equal-width bins; robustness noise seeded with 42.",
+ "tensorflow": "2.21.0"
+}

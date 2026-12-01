@@ -1,0 +1,20 @@
+Stress Condition,Perturbation Type,Severity,EfficientNetB0 Accuracy (%),EfficientNetB0_CBAM Accuracy (%),MobileNetV2 Accuracy (%),MobileNet Accuracy (%),AlexNet Accuracy (%)
+Clean Baseline,none,0.0,82.52,82.52,86.01,81.82,60.84
+Noise (Mild),gaussian_noise,0.02,82.52,81.82,82.52,81.82,60.84
+Noise (Moderate),gaussian_noise,0.05,81.12,79.02,81.12,74.13,61.54
+Noise (Severe),gaussian_noise,0.1,71.33,72.73,71.33,67.83,63.64
+Darkened (-30%),brightness,-0.3,75.52,79.72,79.72,83.22,47.55
+Dimmed (-15%),brightness,-0.15,81.12,83.92,86.01,82.52,67.13
+Brightened (+15%),brightness,0.15,82.52,76.92,83.92,83.22,51.75
+Saturated (+30%),brightness,0.3,76.22,74.13,77.62,79.02,43.36
+Dust Haze (Low Contrast 0.5x),contrast,0.5,80.42,78.32,77.62,80.42,50.35
+Dust Haze (Mid Contrast 0.75x),contrast,0.75,81.82,81.12,83.92,81.12,52.45
+Conveyor Blur (3x3),blur,3.0,83.22,81.82,83.22,81.82,57.34
+Conveyor Blur (5x5),blur,5.0,83.92,79.72,83.22,79.72,56.64
+Severe Vibration Blur (7x7),blur,7.0,79.72,72.03,76.92,77.62,57.34
+JPEG Quality 50,jpeg,50.0,81.12,80.42,82.52,78.32,60.84
+JPEG Quality 20,jpeg,20.0,76.22,72.03,74.83,76.22,58.74
+JPEG Quality 10,jpeg,10.0,73.43,72.03,65.03,72.03,59.44
+Resolution 1/2,resolution,0.5,82.52,78.32,81.82,79.02,56.64
+Resolution 1/4,resolution,0.25,71.33,66.43,74.13,73.43,58.04
+Resolution 1/8,resolution,0.125,57.34,43.36,64.34,60.14,55.94

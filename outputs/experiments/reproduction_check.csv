@@ -1,0 +1,6 @@
+Model,Checkpoint,Saved test accuracy (%),Re-evaluated test accuracy (%),Match
+EfficientNetB0,EfficientNetB0_best.keras,82.52,82.52,True
+EfficientNetB0_CBAM,EfficientNetB0_CBAM_best.keras,82.52,82.52,True
+MobileNetV2,MobileNetV2_best.keras,86.01,86.01,True
+MobileNet,MobileNet_best.keras,81.82,81.82,True
+AlexNet,AlexNet_final.keras,60.84,60.84,True

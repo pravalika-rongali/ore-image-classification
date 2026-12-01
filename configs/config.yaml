@@ -1,0 +1,83 @@
+# ==============================================================================
+# ORE IMAGE CLASSIFICATION RESEARCH CONFIGURATION
+# Final-Year ECE Thesis: Reliable, Explainable, and Robust Ore Classification
+# ==============================================================================
+
+project:
+  name: "Ore-Image-Classification-Thesis"
+  version: "2.0.0"
+  seed: 42
+  environment: "windows-cpu-onednn"
+
+dataset:
+  root_dir: "e:/FYP/dataset_split_70_15_15"
+  train_dir: "e:/FYP/dataset_split_70_15_15/train"
+  val_dir: "e:/FYP/dataset_split_70_15_15/val"
+  test_dir: "e:/FYP/dataset_split_70_15_15/test"
+  image_size: [224, 224]
+  channels: 3
+  batch_size: 16
+  classes:
+    - "biotite"
+    - "bornite"
+    - "chrysocolla"
+    - "malachite"
+    - "muscovite"
+    - "pyrite"
+    - "quartz"
+  num_classes: 7
+
+augmentation:
+  rotation_range: 30
+  width_shift_range: 0.15
+  height_shift_range: 0.15
+  shear_range: 0.15
+  zoom_range: 0.20
+  horizontal_flip: true
+  vertical_flip: true
+  fill_mode: "nearest"
+
+training:
+  phase1:
+    epochs: 20
+    learning_rate: 0.001
+    optimizer: "adam"
+    freeze_backbone: true
+  phase2:
+    epochs: 25
+    learning_rate: 0.00001
+    optimizer: "adam"
+    fine_tune_layers: 30
+  callbacks:
+    early_stopping_patience: 8
+    reduce_lr_patience: 3
+    reduce_lr_factor: 0.5
+    min_lr: 0.0000001
+    monitor: "val_accuracy"
+
+models:
+  champion: "MobileNetV2"
+  candidates:
+    - "MobileNetV2"
+    - "EfficientNetB0"
+    - "EfficientNetB0_CBAM"
+    - "MobileNet"
+    - "AlexNet"
+
+calibration:
+  initial_temperature: 1.5
+  confidence_rejection_threshold: 0.65
+  num_bins: 10
+
+robustness:
+  gaussian_noise_stds: [0.02, 0.05, 0.10]
+  brightness_deltas: [-0.3, -0.15, 0.15, 0.3]
+  contrast_factors: [0.5, 0.75, 1.25, 1.5]
+  blur_kernel_sizes: [3, 5, 7]
+
+paths:
+  outputs_dir: "e:/FYP/outputs"
+  saved_models_dir: "e:/FYP/outputs/saved_models"
+  plots_dir: "e:/FYP/outputs/plots"
+  reports_dir: "e:/FYP/outputs/reports"
+  gradcam_dir: "e:/FYP/outputs/gradcam"

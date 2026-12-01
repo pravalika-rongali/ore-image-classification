@@ -1,0 +1,150 @@
+{
+    "total_test_samples": 191,
+    "total_ood_samples": 100,
+    "in_distribution_mean_confidence": 0.8337143659591675,
+    "in_distribution_correct_mean_conf": 0.8744842410087585,
+    "in_distribution_error_mean_conf": 0.6059658527374268,
+    "ood_mean_confidence": 0.5991309881210327,
+    "threshold_sweep": [
+        {
+            "threshold": 0.3,
+            "retained_count": 190,
+            "rejected_count": 1,
+            "rejection_rate_percent": 0.52,
+            "accuracy_on_retained_percent": 85.26,
+            "error_rejection_rate_percent": 3.45,
+            "false_rejection_rate_percent": 0.0,
+            "ood_rejection_rate_percent": 1.0
+        },
+        {
+            "threshold": 0.35,
+            "retained_count": 188,
+            "rejected_count": 3,
+            "rejection_rate_percent": 1.57,
+            "accuracy_on_retained_percent": 85.64,
+            "error_rejection_rate_percent": 6.9,
+            "false_rejection_rate_percent": 0.62,
+            "ood_rejection_rate_percent": 5.0
+        },
+        {
+            "threshold": 0.4,
+            "retained_count": 187,
+            "rejected_count": 4,
+            "rejection_rate_percent": 2.09,
+            "accuracy_on_retained_percent": 86.1,
+            "error_rejection_rate_percent": 10.34,
+            "false_rejection_rate_percent": 0.62,
+            "ood_rejection_rate_percent": 13.0
+        },
+        {
+            "threshold": 0.45,
+            "retained_count": 181,
+            "rejected_count": 10,
+            "rejection_rate_percent": 5.24,
+            "accuracy_on_retained_percent": 87.29,
+            "error_rejection_rate_percent": 20.69,
+            "false_rejection_rate_percent": 2.47,
+            "ood_rejection_rate_percent": 21.0
+        },
+        {
+            "threshold": 0.5,
+            "retained_count": 172,
+            "rejected_count": 19,
+            "rejection_rate_percent": 9.95,
+            "accuracy_on_retained_percent": 91.28,
+            "error_rejection_rate_percent": 48.28,
+            "false_rejection_rate_percent": 3.09,
+            "ood_rejection_rate_percent": 25.0
+        },
+        {
+            "threshold": 0.55,
+            "retained_count": 166,
+            "rejected_count": 25,
+            "rejection_rate_percent": 13.09,
+            "accuracy_on_retained_percent": 92.17,
+            "error_rejection_rate_percent": 55.17,
+            "false_rejection_rate_percent": 5.56,
+            "ood_rejection_rate_percent": 55.0
+        },
+        {
+            "threshold": 0.6,
+            "retained_count": 163,
+            "rejected_count": 28,
+            "rejection_rate_percent": 14.66,
+            "accuracy_on_retained_percent": 92.02,
+            "error_rejection_rate_percent": 55.17,
+            "false_rejection_rate_percent": 7.41,
+            "ood_rejection_rate_percent": 58.0
+        },
+        {
+            "threshold": 0.65,
+            "retained_count": 156,
+            "rejected_count": 35,
+            "rejection_rate_percent": 18.32,
+            "accuracy_on_retained_percent": 94.23,
+            "error_rejection_rate_percent": 68.97,
+            "false_rejection_rate_percent": 9.26,
+            "ood_rejection_rate_percent": 64.0
+        },
+        {
+            "threshold": 0.7,
+            "retained_count": 147,
+            "rejected_count": 44,
+            "rejection_rate_percent": 23.04,
+            "accuracy_on_retained_percent": 93.88,
+            "error_rejection_rate_percent": 68.97,
+            "false_rejection_rate_percent": 14.81,
+            "ood_rejection_rate_percent": 67.0
+        },
+        {
+            "threshold": 0.75,
+            "retained_count": 143,
+            "rejected_count": 48,
+            "rejection_rate_percent": 25.13,
+            "accuracy_on_retained_percent": 94.41,
+            "error_rejection_rate_percent": 72.41,
+            "false_rejection_rate_percent": 16.67,
+            "ood_rejection_rate_percent": 72.0
+        },
+        {
+            "threshold": 0.8,
+            "retained_count": 130,
+            "rejected_count": 61,
+            "rejection_rate_percent": 31.94,
+            "accuracy_on_retained_percent": 93.85,
+            "error_rejection_rate_percent": 72.41,
+            "false_rejection_rate_percent": 24.69,
+            "ood_rejection_rate_percent": 85.0
+        },
+        {
+            "threshold": 0.85,
+            "retained_count": 117,
+            "rejected_count": 74,
+            "rejection_rate_percent": 38.74,
+            "accuracy_on_retained_percent": 95.73,
+            "error_rejection_rate_percent": 82.76,
+            "false_rejection_rate_percent": 30.86,
+            "ood_rejection_rate_percent": 95.0
+        },
+        {
+            "threshold": 0.9,
+            "retained_count": 100,
+            "rejected_count": 91,
+            "rejection_rate_percent": 47.64,
+            "accuracy_on_retained_percent": 97.0,
+            "error_rejection_rate_percent": 89.66,
+            "false_rejection_rate_percent": 40.12,
+            "ood_rejection_rate_percent": 98.0
+        },
+        {
+            "threshold": 0.95,
+            "retained_count": 72,
+            "rejected_count": 119,
+            "rejection_rate_percent": 62.3,
+            "accuracy_on_retained_percent": 97.22,
+            "error_rejection_rate_percent": 93.1,
+            "false_rejection_rate_percent": 56.79,
+            "ood_rejection_rate_percent": 99.0
+        }
+    ]
+}

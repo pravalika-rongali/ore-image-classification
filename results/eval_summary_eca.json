@@ -1,0 +1,57 @@
+{
+    "model_name": "MobileNetV3_ECA",
+    "model_identifier": "eca",
+    "test_accuracy": 0.8586387434554974,
+    "macro_precision": 0.8601969551590526,
+    "macro_recall": 0.8425454127492389,
+    "macro_f1": 0.8456132760074055,
+    "weighted_f1": 0.8607347935212877,
+    "average_confidence_correct": 0.8469624519348145,
+    "average_confidence_incorrect": 0.5714604258537292,
+    "latency_per_sample_ms": 72.71,
+    "total_test_samples": 191,
+    "per_class": {
+        "Biotite": {
+            "precision": 1.0,
+            "recall": 0.7142857142857143,
+            "f1": 0.8333333333333334,
+            "samples": 14
+        },
+        "Bornite": {
+            "precision": 0.8235294117647058,
+            "recall": 0.8235294117647058,
+            "f1": 0.8235294117647058,
+            "samples": 34
+        },
+        "Chrysocolla": {
+            "precision": 0.7894736842105263,
+            "recall": 0.9090909090909091,
+            "f1": 0.8450704225352113,
+            "samples": 33
+        },
+        "Malachite": {
+            "precision": 0.9534883720930233,
+            "recall": 0.8723404255319149,
+            "f1": 0.9111111111111111,
+            "samples": 47
+        },
+        "Muscovite": {
+            "precision": 0.631578947368421,
+            "recall": 0.8,
+            "f1": 0.7058823529411765,
+            "samples": 15
+        },
+        "Pyrite": {
+            "precision": 0.8947368421052632,
+            "recall": 0.85,
+            "f1": 0.8717948717948718,
+            "samples": 20
+        },
+        "Quartz": {
+            "precision": 0.9285714285714286,
+            "recall": 0.9285714285714286,
+            "f1": 0.9285714285714286,
+            "samples": 28
+        }
+    }
+}

@@ -1,0 +1,6 @@
+Model,Fitted temperature T,Test accuracy (%),ECE before (%),ECE after (%),NLL before,NLL after,Mean confidence before (%),Mean confidence after (%)
+EfficientNetB0,1.213,82.52,6.83,3.99,0.5998,0.5553,89.27,86.44
+EfficientNetB0_CBAM,0.822,82.52,4.03,3.7,0.5382,0.5413,79.96,83.89
+MobileNetV2,1.717,86.01,7.92,5.84,0.6225,0.492,92.92,85.7
+MobileNet,1.475,81.82,8.77,5.19,0.6394,0.5389,90.47,85.21
+AlexNet,1.091,60.84,10.3,7.71,0.9673,0.9716,66.05,63.42
