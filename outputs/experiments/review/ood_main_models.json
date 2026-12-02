@@ -1,0 +1,71 @@
+{
+ "threshold": 0.65,
+ "n_synthetic": 100,
+ "n_real_non_ore": 2,
+ "models": {
+  "EfficientNetB0": {
+   "val_accuracy": 86.23,
+   "test_accuracy": 82.52,
+   "test_accepted_percent": 86.71,
+   "synthetic_accepted_percent": 79.0,
+   "synthetic_mean_confidence": 77.0,
+   "real_non_ore_confidence": [
+    91.9,
+    63.5
+   ],
+   "real_non_ore_predicted": [
+    "malachite",
+    "malachite"
+   ],
+   "auroc_test_vs_synthetic": 0.751
+  },
+  "MobileNetV2": {
+   "val_accuracy": 86.23,
+   "test_accuracy": 86.01,
+   "test_accepted_percent": 93.01,
+   "synthetic_accepted_percent": 74.0,
+   "synthetic_mean_confidence": 79.4,
+   "real_non_ore_confidence": [
+    42.6,
+    93.8
+   ],
+   "real_non_ore_predicted": [
+    "bornite",
+    "pyrite"
+   ],
+   "auroc_test_vs_synthetic": 0.839
+  },
+  "MobileNet": {
+   "val_accuracy": 85.51,
+   "test_accuracy": 81.82,
+   "test_accepted_percent": 89.51,
+   "synthetic_accepted_percent": 33.0,
+   "synthetic_mean_confidence": 59.3,
+   "real_non_ore_confidence": [
+    97.0,
+    69.4
+   ],
+   "real_non_ore_predicted": [
+    "malachite",
+    "pyrite"
+   ],
+   "auroc_test_vs_synthetic": 0.902
+  },
+  "EfficientNetB0_CBAM": {
+   "val_accuracy": 86.96,
+   "test_accuracy": 82.52,
+   "test_accepted_percent": 74.13,
+   "synthetic_accepted_percent": 14.0,
+   "synthetic_mean_confidence": 46.1,
+   "real_non_ore_confidence": [
+    61.4,
+    42.5
+   ],
+   "real_non_ore_predicted": [
+    "malachite",
+    "malachite"
+   ],
+   "auroc_test_vs_synthetic": 0.887
+  }
+ }
+}

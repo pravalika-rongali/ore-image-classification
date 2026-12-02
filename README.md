@@ -29,6 +29,14 @@ reproduced exactly the same result.
   chosen on the *validation* set only, out of every combination of the four pretrained models with and without the
   mirror; the test set was used once (`experiments/ensemble_tta.py`, `outputs/experiments/ensemble/`). It is about
   3× slower than one model, and the gain over MobileNetV2 alone (+1.4 points, 2 images) is small for a 143-image test set.
+* **Ablation on the same split** (`experiments/review_experiments.py`, `outputs/experiments/review/`): with the old
+  double scaling (pixels ÷255 before EfficientNet, which divides again) EfficientNetB0 collapses to 25.17%; with the
+  correct input, training only the head gives 82.52%, and adding fine-tuning gives the same 82.52%. The fix caused the
+  gain. The old "~67%" was validation accuracy on a different split and is not compared.
+* **Run-to-run variation:** MobileNetV2 trained again from a fresh start gave 82.52% (reported 86.01%), so differences of
+  a few points between models are not reliable from single runs.
+* **Class weights** changed accuracy by one test image or less; **AlexNet** trained longer (up to 60 epochs) reaches
+  79.72% instead of 60.84% after 20 epochs.
 * **Calibration:** temperature scaling (fitted on validation) lowers EfficientNetB0's expected calibration error from
   6.83% to 3.99% on the test set (`outputs/experiments/calibration/`).
 * **Low-confidence check:** rejecting predictions below 65% confidence flags 13.3% of test images and raises accuracy
@@ -51,6 +59,8 @@ python tests/test_dataset.py                        # dataset integrity tests
 python run_full_comparison_experiments.py           # train and evaluate the five models
 python experiments/run_calibration_robustness.py    # calibration and robustness tests
 python experiments/ensemble_tta.py                  # ensemble + mirror TTA, chosen on validation
+python experiments/review_experiments.py EfficientNetB0 abl_bug2   # ablation / class weights / longer AlexNet
+python experiments/ood_main_models.py               # non-ore (unknown) inputs vs the 65% threshold
 streamlit run app/streamlit_app.py                  # web app (needs the trained models in outputs/saved_models)
 ```
 

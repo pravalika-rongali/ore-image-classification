@@ -50,7 +50,9 @@ Then we train the same model on **original** and **focused** images and compare.
 | 9 | Model | EfficientNetB0 + custom head (same as the project) |
 | 10 | Training | Two-phase training on original vs focused images |
 | 11 | Evaluation | Accuracy, precision, recall, F1, confusion matrices |
+| 11a | Ablation | Preprocessing fix vs fine-tuning, on the same split |
 | 11b | Attention study | MobileNetV3-Small + SE / ECA / CBAM (from FYP2.ipynb), same split, focused images |
+| 11c | Best result | Ensemble of the trained models + mirror TTA, chosen on validation |
 | 12 | Grad-CAM | Heatmaps, and how much of the heat falls on the ore |
 | 13 | Calibration | Temperature scaling (fit on validation, test on test set) |
 | 13b | Unknown images | Synthetic non-ore images and confidence threshold sweep (from FYP2.ipynb) |
@@ -387,15 +389,19 @@ C.append(md("""
 * Early stopping on validation loss; the same seed and split for both versions, so the only difference is focusing.
 """))
 C.append(code("""
-def train(version):
+def train(version, scale=1.0, fine_tune=True, tag=None):
+    # scale=1/255 repeats the old mistake (pixels divided by 255 before EfficientNet, which divides again)
     set_seed()
     idx = 0 if version == "original" else 1
-    Xtr, ytr = DATA["train"][idx], DATA["train"][3]
-    Xva, yva = DATA["val"][idx], DATA["val"][3]
+    Xtr, ytr = DATA["train"][idx] * scale, DATA["train"][3]
+    Xva, yva = DATA["val"][idx] * scale, DATA["val"][3]
     model, base = build_model()
     cb = [keras.callbacks.EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True)]
     model.compile(optimizer=keras.optimizers.Adam(LR_P1), loss="sparse_categorical_crossentropy", metrics=["accuracy"])
     h1 = model.fit(Xtr, ytr, validation_data=(Xva, yva), epochs=EPOCHS_P1, batch_size=BATCH, callbacks=cb, verbose=2)
+    if not fine_tune:
+        hist = {k: h1.history[k] for k in ("accuracy", "val_accuracy", "loss", "val_loss")}
+        return model, hist, len(h1.history["loss"])
     base.trainable = True
     for l in base.layers[:-UNFREEZE_TOP]: l.trainable = False
     for l in base.layers:
@@ -405,7 +411,7 @@ def train(version):
     model.compile(optimizer=keras.optimizers.Adam(LR_P2), loss="sparse_categorical_crossentropy", metrics=["accuracy"])
     h2 = model.fit(Xtr, ytr, validation_data=(Xva, yva), epochs=EPOCHS_P2, batch_size=BATCH, callbacks=cb, verbose=2)
     hist = {k: h1.history[k] + h2.history[k] for k in ("accuracy", "val_accuracy", "loss", "val_loss")}
-    model.save(DIR_MODELS / f"effnetb0_{version}.keras")
+    model.save(DIR_MODELS / f"effnetb0_{tag or version}.keras")
     return model, hist, len(h1.history["loss"])
 
 MODELS, HIST = {}, {}
@@ -450,6 +456,35 @@ for a, v in zip(ax, ("original", "focused")):
     a.set_xticks(range(7)); a.set_xticklabels(CLASSES, rotation=40, ha="right"); a.set_yticks(range(7)); a.set_yticklabels(CLASSES)
     a.set_title(f"Confusion matrix: {v}"); a.set_xlabel("Predicted"); a.set_ylabel("True")
 plt.tight_layout(); plt.savefig(FIG / "confusion_matrices.png", dpi=150); plt.show()
+"""))
+
+# ---------------------------------------------------------------- 11a. ablation
+C.append(md("""
+## 11a. Ablation: what caused the gain, the preprocessing fix or fine-tuning?
+The old "~67%" was a validation accuracy on a different split, so it cannot be compared with the test accuracy above.
+Here EfficientNetB0 is trained on **this** split with the same seed, changing one thing at a time:
+* **input scaling**: correct (raw 0-255) or the old mistake (divided by 255 before the model, which divides again);
+* **schedule**: phase 1 only (head on a frozen backbone) or both phases.
+Validation and test accuracy are measured on the same images for every version.
+"""))
+C.append(code("""
+RUN_ABLATION = True
+ABL_ROWS = []
+if RUN_ABLATION:
+    configs = [("double scaling", 1 / 255, False), ("double scaling", 1 / 255, True), ("correct", 1.0, False)]
+    for name, scale, ft in configs:
+        m, _, _ = train("original", scale=scale, fine_tune=ft, tag=f"ablation_{'bug' if scale < 1 else 'fix'}{2 if ft else 1}")
+        acc = lambda split: accuracy_score(DATA[split][3], m.predict(DATA[split][0] * scale, verbose=0).argmax(1)) * 100
+        ABL_ROWS.append({"Input scaling": name, "Training": "phase 1 + 2" if ft else "phase 1 only",
+                         "Val. acc. (%)": acc("val"), "Test acc. (%)": acc("test")})
+        del m; keras.backend.clear_session()
+    m = MODELS["original"]
+    ABL_ROWS.append({"Input scaling": "correct", "Training": "phase 1 + 2 (model above)",
+                     "Val. acc. (%)": accuracy_score(DATA["val"][3], m.predict(DATA["val"][0], verbose=0).argmax(1)) * 100,
+                     "Test acc. (%)": accuracy_score(y_test, m.predict(DATA["test"][0], verbose=0).argmax(1)) * 100})
+    ABLATION = pd.DataFrame(ABL_ROWS).round(2)
+    display(ABLATION)
+    ABLATION.to_csv(DIR_RESULTS / "ablation_preprocessing_finetuning.csv", index=False)
 """))
 
 # ---------------------------------------------------------------- 11b. attention study (FYP2.ipynb)
