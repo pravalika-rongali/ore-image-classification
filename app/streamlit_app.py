@@ -229,3 +229,31 @@ with tab_results:
             st.dataframe(df_c, use_container_width=True, hide_index=True)
             st.caption("Sorted by validation accuracy. The test columns are shown for transparency; they were not used "
                        "to choose the ensemble.")
+
+    exp_dir = PROJECT_ROOT / "outputs" / "experiments"
+    cal_path = exp_dir / "calibration" / "calibration_summary.csv"
+    if cal_path.exists():
+        st.subheader("Confidence calibration (temperature scaling)")
+        st.markdown("A temperature T is fitted on the validation set; the expected calibration error (ECE) is then "
+                    "measured on the test set. Lower ECE means the confidence values can be trusted more. Accuracy "
+                    "does not change.")
+        cal = pd.read_csv(cal_path)[["Model", "Fitted temperature T", "Test accuracy (%)", "ECE before (%)",
+                                     "ECE after (%)"]]
+        st.dataframe(cal, use_container_width=True, hide_index=True)
+    sel_path = exp_dir / "calibration" / "selective_prediction.csv"
+    if sel_path.exists():
+        st.subheader("Low-confidence check (threshold 65%)")
+        sel = pd.read_csv(sel_path)
+        st.dataframe(sel[sel["Probabilities"] == "uncalibrated"].drop(columns=["Probabilities"]),
+                     use_container_width=True, hide_index=True)
+        st.caption("Coverage = share of test images accepted; the rest are flagged for manual checking.")
+    rob_path = exp_dir / "robustness" / "robustness_summary.csv"
+    if rob_path.exists():
+        st.subheader("Robustness: test accuracy (%) on changed images")
+        rob = pd.read_csv(rob_path).drop(columns=["Perturbation Type", "Severity"])
+        rob.columns = [c.replace(" Accuracy (%)", "") for c in rob.columns]
+        st.dataframe(rob, use_container_width=True, hide_index=True)
+        curves = exp_dir / "robustness" / "jpeg_resolution_curves.png"
+        if curves.exists():
+            st.image(str(curves), caption="Accuracy under JPEG compression and lower resolution",
+                     use_container_width=True)
